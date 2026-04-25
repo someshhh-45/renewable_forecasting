@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KREDL/KSPDCL Renewable Forecasting - Full Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f8fa; --surface: #ffffff; --surface-2: #eef2f5; --ink: #102033; --muted: #546273;
+            --line: #d7dde5; --primary: #12395b; --accent: #2d6f73; --radius: 16px; --shadow: 0 10px 30px rgba(16,32,51,0.08);
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        .hero { background: linear-gradient(180deg, var(--surface), var(--surface-2)); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); padding: 32px; display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 24px; }
+        .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 700; color: var(--accent); }
+        h1 { margin: 8px 0 12px; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.02; }
+        .sub { font-size: 1.05rem; color: var(--muted); max-width: 60ch; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+        .btn { border: 1px solid var(--primary); background: var(--primary); color: white; padding: 12px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .btn.secondary { background: transparent; color: var(--primary); }
+        .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .metric { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+        .metric .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+        .metric .v { font-size: 1.7rem; font-weight: 800; margin-top: 6px; color: var(--primary); }
+        section { margin-top: 28px; }
+        .section-title { margin: 0 0 14px; font-size: 1.45rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); }
+        .card h3 { margin: 0 0 10px; color: var(--primary); font-size: 1.05rem; }
+        .card ul { margin: 0; padding-left: 18px; color: var(--muted); }
+        .architecture { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; }
+        .flow-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
+        .flow-title { margin: 0 0 14px; font-size: 1.1rem; color: var(--primary); }
+        .flowchart { display: grid; gap: 10px; justify-items: center; font-size: 14px; }
+        .node { width: min(100%, 360px); background: var(--surface-2); border: 2px solid var(--primary); color: var(--ink); border-radius: 14px; padding: 12px 14px; text-align: center; font-weight: 600; }
+        .node.accent { border-color: var(--accent); background: #f1f7f7; }
+        .arrow { color: var(--accent); font-size: 1.5rem; line-height: 1; font-weight: 800; }
+        table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 16px; overflow: hidden; margin-top: 14px; }
+        th, td { border: 1px solid var(--line); padding: 12px; text-align: left; }
+        th { background: var(--surface-2); color: var(--primary); font-weight: 600; }
+        .prototype { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); margin-top: 20px; }
+        .proto-head { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface-2); }
+        .tabs { display: flex; gap: 8px; }
+        .tab { padding: 10px 12px; border-radius: 999px; border: 1px solid var(--line); background: white; cursor: pointer; font-weight: 600; color: var(--primary); font-family: inherit; }
+        .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .proto-body { padding: 20px; }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .kpi { border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: var(--surface-2); }
+        .kpi label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+        .kpi strong { font-size: 1.5rem; color: var(--primary); }
+        .chart-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 18px; padding: 16px; background: white; }
+        .bars { display: flex; align-items: end; gap: 10px; height: 180px; margin-top: 14px; }
+        .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .bar { width: 100%; max-width: 42px; border-radius: 10px 10px 0 0; background: var(--primary); position: relative; }
+        .bar.accent { background: var(--accent); }
+        .bar span { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); font-weight: 700; }
+        .axis { font-size: 12px; color: var(--muted); }
+        .controls { display: grid; gap: 14px; margin-top: 20px; }
+        .control { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+        .control label { font-weight: 700; color: var(--primary); display: block; margin-bottom: 8px; }
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+        .status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; background: #eef6f6; color: var(--accent); border: 1px solid #cfe2e2; }
+        .status.high { background: #eef2f7; color: var(--primary); border-color: #ccd8e5; }
+        .note { color: var(--muted); font-size: .95rem; }
+        .footer-note { text-align: center; color: var(--muted); font-size: .9rem; margin: 26px 0 8px; }
+        @media (max-width: 980px) { .hero, .kpi-row, .cards, .architecture { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <section class="hero">
+            <div>
+                <div class="eyebrow">Non-invasive</div>
+                <h1>AI Renewable Forecasting</h1>
+                <p class="sub">Day-ahead/intra-day uncertainty-aware explainable forecasts for KREDL/KSPDCL plants on synthetic/masked data. Read-only decision-support overlay.</p>
+                <div class="hero-actions">
+                    <button class="btn" onclick="document.getElementById('prototype').scrollIntoView({behavior: 'smooth'})">Open Prototype</button>
+                    <button class="btn secondary" onclick="document.getElementById('flows').scrollIntoView({behavior: 'smooth'})">View Flows</button>
+                </div>
+            </div>
+            <div class="mini-grid">
+                <div class="metric"><div class="k">Forecasts</div><div class="v">Hourly<br/>Multi-horizon</div></div>
+                <div class="metric"><div class="k">Mode</div><div class="v">Read-only</div></div>
+                <div class="metric"><div class="k">Data</div><div class="v">Masked synthetic</div></div>
+                <div class="metric"><div class="k">Audit</div><div class="v">SHAP full log</div></div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">Problem Framing</h2>
+            <div class="cards">
+                <div class="card">
+                    <h3>Challenges</h3>
+                    <ul>
+                        <li>Solar/wind highly variable, weather-dependent.</li>
+                        <li>Site-specific weather-to-power mapping.</li>
+                        <li>Need confidence/transparency for trust.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Goals</h3>
+                    <ul>
+                        <li>Forecast plant/cluster generation.</li>
+                        <li>Day-ahead/intra-day/hourly horizons.</li>
+                        <li>Uncertainty ranges + explainable drivers.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Constraints</h3>
+                    <ul>
+                        <li>No SCADA/scheduling changes.</li>
+                        <li>Decision-support only.</li>
+                        <li>Masked/synthetic data only.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="flows">
+            <h2 class="section-title">Clear Flowcharts</h2>
+            <div class="architecture">
+                <div class="flow-wrap">
+                    <h3 class="flow-title">Forecasting Pipeline</h3>
+                    <div class="flowchart">
+                        <div class="node accent">Raw Generation Data</div>
+                        <div class="arrow">↓</div>
+                        <div class="node">Cleaning/Imputation</div>
+                        <div class="arrow">↓</div>
+                        <div class="node">Feature Extraction</div>
+                        <div class="arrow">↓</div>
+                        <div class="node accent">Model Ensemble<br/>(XGB | LSTM | Prophet)</div>
+                        <div class="arrow">→</div>
+                        <div class="node">Site-Level Forecast<br/>(Point)</div>
+                        <div class="arrow">←</div>
+                        <div class="node accent">Regional Aggregation<br/>(Reconciliation)</div>
+                    </div>
+                </div>
+                <div class="flow-wrap">
+                    <h3 class="flow-title">Uncertainty & Audit</h3>
+                    <div class="flowchart">
+                        <div class="node accent">Forecast Output</div>
+                        <div class="arrow">↓</div>
+                        <div class="node">Quantile Calculation</div>
+                        <div class="arrow">↓</div>
+                        <div class="node">SHAP Attribution</div>
+                        <div class="arrow">↓</div>
+                        <div class="node">Confidence Check</div>
+                        <div class="arrow">↓</div>
+                        <div class="node accent">Final Audit Report<br/>(Drivers & Reasons)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-title">Evaluation & Baselines</h2>
+            <table>
+                <thead>
+                    <tr><th>Metric</th><th>Baseline</th><th>Target</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>MAE / MAPE</td><td>Persistence / Rolling Avg</td><td>Material improvement</td></tr>
+                    <tr><td>Interval Coverage</td><td>None (point only)</td><td>>90% calibrated</td></tr>
+                    <tr><td>Drift Detection</td><td>Manual review</td><td>Monthly retrain triggers</td></tr>
+                    <tr><td>Explainability</td><td>None</td><td>100% SHAP logged</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2 class="section-title">Risks & Mitigations</h2>
+            <table>
+                <thead>
+                    <tr><th>Risk</th><th>Mitigation</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Concept Drift</td><td>Monthly retraining on rolling window</td></tr>
+                    <tr><td>Data Gaps/Outages</td><td>Interpolation, gap flags, robust prep</td></tr>
+                    <tr><td>Geography Variability</td><td>Location-aware features, hierarchical models</td></tr>
+                    <tr><td>Extreme Weather</td><td>Adaptive uncertainty widening, low-conf alerts</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2 class="section-title">Implementation Plan</h2>
+            <table>
+                <thead>
+                    <tr><th>Phase</th><th>Duration</th><th>Deliverable</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1-Data Ingestion & EDA</td><td>2 weeks</td><td>Clean pipeline on synthetic data</td></tr>
+                    <tr><td>2-Baseline Forecasting</td><td>3 weeks</td><td>Plant-level hourly + benchmark</td></tr>
+                    <tr><td>3-Multi-horizon Models</td><td>3 weeks</td><td>Uncertainty + cluster aggregation</td></tr>
+                    <tr><td>4-Explainability & Audit</td><td>2 weeks</td><td>SHAP + log + dashboard</td></tr>
+                    <tr><td>5-Validation & Tuning</td><td>2 weeks</td><td>Backtesting extremes, calibration</td></tr>
+                    <tr><td>6-Deployment</td><td>1 week</td><td>Read-only overlay live</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2 class="section-title">Non-Negotiables Compliance</h2>
+            <table>
+                <thead>
+                    <tr><th>Requirement</th><th>How Met</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>No system modification</td><td>Read-only data tap, overlay</td></tr>
+                    <tr><td>Decision-support only</td><td>No auto actions, operator control</td></tr>
+                    <tr><td>Masked/synthetic data</td><td>All dev/test on synthetic/masked</td></tr>
+                    <tr><td>Explainable outputs</td><td>SHAP per pred + reason codes</td></tr>
+                    <tr><td>No LLM on sensitive data</td><td>XGBoost/LSTM only, classical ML</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="prototype">
+            <h2 class="section-title">Working Prototype</h2>
+            <div class="prototype">
+                <div class="proto-head">
+                    <strong style="color: var(--primary);">Forecast Inspector</strong>
+                    <div class="tabs">
+                        <button class="tab active" data-tab="forecast">Forecast</button>
+                        <button class="tab" data-tab="explain">Explain</button>
+                    </div>
+                </div>
+                <div class="proto-body">
+                    <div class="panel active" id="forecast-panel">
+                        <div class="kpi-row">
+                            <div class="kpi"><label>Plant</label><strong id="plantName">Solar-Cluster-A</strong></div>
+                            <div class="kpi"><label>Intra-day</label><strong id="intraDay">245 MWh</strong></div>
+                            <div class="kpi"><label>Day-ahead</label><strong id="dayAhead">1,248 MWh</strong></div>
+                            <div class="kpi"><label>Risk</label><strong id="riskText">Medium</strong></div>
+                        </div>
+                        <div class="chart-box">
+                            <div style="display:flex;justify-content:space-between;gap:10px;align-items:end;flex-wrap:wrap;">
+                                <strong style="color: var(--primary);">6-Hour Outlook</strong>
+                                <span class="status" id="forecastStatus">Normal envelope</span>
+                            </div>
+                            <div class="bars" id="bars"></div>
+                        </div>
+                    </div>
+                    <div class="panel" id="explain-panel">
+                        <div class="kpi-row">
+                            <div class="kpi"><label>Top Driver</label><strong id="topDriver">Cloud Cover</strong></div>
+                            <div class="kpi"><label>SHAP Value</label><strong id="shapValue">-0.42</strong></div>
+                            <div class="kpi"><label>Coverage</label><strong id="coverage">87%</strong></div>
+                            <div class="kpi"><label>Status</label><strong id="explainStatus">Logged</strong></div>
+                        </div>
+                        <div class="alert-box">
+                            <span class="status high" id="alertBadge">Review uncertainty</span>
+                            <p style="margin:12px 0 0;">Reason: <strong id="reasonCode">GHI Drop</strong></p>
+                            <p class="note" id="explanation">Forecast lowered due to 25% cloud cover increase vs baseline, widening uncertainty band.</p>
+                        </div>
+                    </div>
+                    <div class="controls">
+                        <div class="control">
+                            <label for="ghiRange">GHI Level</label>
+                            <input id="ghiRange" type="range" min="200" max="900" value="650">
+                            <div class="note">Simulates irradiance impact.</div>
+                        </div>
+                        <div class="control">
+                            <label for="windRange">Wind Speed</label>
+                            <input id="windRange" type="range" min="0" max="15" value="6">
+                            <div class="note">Affects wind volatility.</div>
+                        </div>
+                        <div class="control">
+                            <label for="cloudRange">Cloud Cover</label>
+                            <input id="cloudRange" type="range" min="0" max="80" value="25">
+                            <div class="note">Triggers SHAP attribution.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <p class="footer-note">KREDL/KSPDCL Forecasting Prototype </p>
+    </div>
+    <script>
+        // Same script as previous for prototype functionality
+        const tabs = document.querySelectorAll('.tab');
+        const panels = { forecast: document.getElementById('forecast-panel'), explain: document.getElementById('explain-panel') };
+        tabs.forEach(tab => tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active')); tab.classList.add('active');
+            Object.values(panels).forEach(p => p.classList.remove('active'));
+            panels[tab.dataset.tab].classList.add('active');
+        }));
+        const ghiRange = document.getElementById('ghiRange'), windRange = document.getElementById('windRange'), cloudRange = document.getElementById('cloudRange'), bars = document.getElementById('bars');
+        function renderForecast() {
+            const ghi = Number(ghiRange.value), wind = Number(windRange.value), cloud = Number(cloudRange.value);
+            const base = [0.92,1.05,0.88,1.12,0.95,1.02];
+            const values = base.map((m,i) => Math.round((ghi/800*m - cloud*0.003 - wind*0.01 + i*0.02)*100)/100);
+            bars.innerHTML = '';
+            values.forEach((v,i) => {
+                const wrap = document.createElement('div'); wrap.className = 'bar-wrap';
+                const bar = document.createElement('div'); bar.className = `bar ${i%2?'accent':''}`; bar.style.height = `${Math.max(36,v*110)}px`; bar.innerHTML = `<span>${v}</span>`;
+                const axis = document.createElement('div'); axis.className = 'axis'; axis.textContent = `H${i+1}`;
+                wrap.appendChild(bar); wrap.appendChild(axis); bars.appendChild(wrap);
+            });
+            const intraDay = values[0]; const dayAhead = Math.round(values.reduce((a,b)=>a+b,0)*10);
+            let risk = 'Low', status = 'Stable'; const avg = dayAhead / values.length;
+            if (avg > 105) { risk = 'High'; status = 'Peak alert'; } else if (avg < 95 && cloud > 40) { risk = 'Medium'; status = 'Cloud-impacted'; }
+            document.getElementById('intraDay').textContent = `${intraDay} MWh`; document.getElementById('dayAhead').textContent = `${dayAhead} MWh`;
+            document.getElementById('riskText').textContent = risk; document.getElementById('forecastStatus').textContent = status;
+        }
+        function renderExplain() {
+            const ghi = Number(ghiRange.value), wind = Number(windRange.value), cloud = Number(cloudRange.value);
+            const shap = Math.max(-0.6, -(cloud/100*1.2) + (ghi/1000) - (wind/20));
+            const coverage = Math.round(85 + (100 - cloud)*0.15);
+            document.getElementById('shapValue').textContent = shap.toFixed(2); document.getElementById('coverage').textContent = `${coverage}%`;
+            let reason = 'GHI Drop', explanation = 'Forecast lowered due to irradiance drop vs baseline.';
+            if (cloud > 50) { reason = 'High Clouds'; explanation = 'Cloud cover widening uncertainty band significantly.'; } else if (wind > 10) { reason = 'Wind Gusts'; explanation = 'Variable wind affecting short-term stability.'; }
+            document.getElementById('reasonCode').textContent = reason; document.getElementById('explanation').textContent = explanation;
+            const alertBadge = document.getElementById('alertBadge');
+            if (Math.abs(shap) > 0.4 || coverage < 85) { alertBadge.classList.add('high'); alertBadge.textContent = 'Inspect drivers'; } else { alertBadge.classList.remove('high'); alertBadge.textContent = 'Normal attribution'; }
+        }
+        [ghiRange, windRange, cloudRange].forEach(el => el.addEventListener('input', () => { renderForecast(); renderExplain(); }));
+        renderForecast(); renderExplain();
+    </script>
+</body>
+</html>
